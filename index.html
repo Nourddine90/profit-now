@@ -2,134 +2,143 @@
 <html lang="ar">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حاسبة الأرباح</title>
-
 <style>
-body {
-    margin: 0;
-    font-family: Arial;
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-    color: white;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-}
-
-.container {
-    background: rgba(0,0,0,0.7);
-    padding: 25px;
-    border-radius: 20px;
-    width: 90%;
-    max-width: 350px;
-    box-shadow: 0 0 25px rgba(0,0,0,0.6);
-    text-align: center;
-}
-
-h2 {
-    margin-bottom: 15px;
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    margin: 8px 0;
-    border-radius: 10px;
-    border: none;
-    font-size: 16px;
-}
-
-button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.calc {
-    background: #00c9ff;
-    color: black;
-}
-
-.whatsapp {
-    background: #25D366;
-    color: white;
-}
-
-.paypal {
-    background: #ff4d6d;
-    color: white;
-}
-
-.result {
-    margin-top: 15px;
-    font-size: 20px;
-    font-weight: bold;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:#0d1b1e;padding:20px;border-radius:15px;width:320px;max-width:100%;text-align:center;color:white}
+input{width:100%;padding:12px;margin:10px 0;border:none;border-radius:10px;text-align:center}
+button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;font-size:16px;cursor:pointer}
+.calc{background:#00bcd4;color:white}
+.whatsapp{background:#25D366;color:white}
+.offer{background:#ff9800;color:white}
+.paypal{background:#0070ba;color:white;font-weight:bold}
+.year{background:#ffc439;color:#111;font-weight:bold}
+.activate{background:#7c4dff;color:white;font-weight:bold}
+#status{font-size:13px;color:#ffd54f;margin-top:12px}
+#lock{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.lockbox{background:#0d1b1e;color:white;padding:22px;border-radius:15px;width:340px;max-width:100%;text-align:center}
+.dev{background:#fff;color:#111;padding:10px;border-radius:10px;font-weight:bold;direction:ltr}
+.small{font-size:12px;color:#ccc;line-height:1.7}
 </style>
-
 </head>
-
 <body>
 
-<div class="container">
-    <h2>💰 حاسبة الأرباح</h2>
+<div class="box">
+<h2>💰 حاسبة الأرباح</h2>
+<input type="number" id="buy" placeholder="ثمن الشراء">
+<input type="number" id="sell" placeholder="ثمن البيع">
+<input type="number" id="ship" placeholder="تكلفة التوصيل">
+<button class="calc" onclick="calculate()">احسب الربح</button>
+<p id="result">الربح: --</p>
+<button class="whatsapp" onclick="sendWhatsApp()">إرسال عبر واتساب</button>
+<button class="offer" onclick="goOffer()">🔥 طريقة الربح</button>
+<p id="status"></p>
+<button class="activate" onclick="document.getElementById('lock').style.display='flex'">⭐ تفعيل الاشتراك</button>
+</div>
 
-    <input type="number" id="buy" placeholder="ثمن الشراء">
-    <input type="number" id="sell" placeholder="ثمن البيع">
-    <input type="number" id="ship" placeholder="تكلفة التوصيل">
-
-    <button class="calc" onclick="calcProfit()">احسب الربح</button>
-
-    <div class="result" id="result">الربح: --</div>
-
-    <button class="whatsapp" onclick="sendWhats()">
-        إرسال عبر واتساب
-    </button>
-
-    <p style="margin-top:10px; font-size:14px;">
-        🙏 إذا ساعدك التطبيق، دعمك يساعدنا نطوروه
-    </p>
-
-    <button class="paypal" onclick="supportApp()">
-        دعم التطبيق 💖
-    </button>
+<div id="lock">
+<div class="lockbox">
+<h2>⭐ اشترك لمتابعة الاستعمال</h2>
+<p class="small">اختر خطتك وادفع عبر PayPal، ثم أرسل لنا رقمك الخاص وإثبات الدفع في واتساب، وسنرسل لك رمز التفعيل</p>
+<button class="paypal" onclick="pay('3USD')">اشتراك شهري - 3 دولارات</button>
+<button class="year" onclick="pay('30USD')">اشتراك سنوي - 30 دولارا</button>
+<p class="small">رقمك الخاص:</p>
+<div class="dev" id="devId"></div>
+<button class="whatsapp" onclick="sendSubWhatsApp()">أرسل رقمي وإثبات الدفع في واتساب</button>
+<input id="code" placeholder="أدخل رمز التفعيل هنا" style="direction:ltr">
+<button class="activate" onclick="tryActivate()">تفعيل الرمز</button>
+<button onclick="closeLock()" style="background:#333;color:white">إغلاق</button>
+</div>
 </div>
 
 <script>
+// ===== إعداداتك أنت =====
+const SECRET = "غيّر-هذه-الكلمة-السرية"; // نفسها في صفحة التوليد عندك
+const MY_WHATSAPP = "212711366556";
+const PAYPAL_ME = "https://paypal.me/mixnourddine";
+const TRIAL_DAYS = 30;
 
-let profitValue = null;
+let profit = null;
 
-function calcProfit() {
-    let buy = parseFloat(document.getElementById("buy").value) || 0;
-    let sell = parseFloat(document.getElementById("sell").value) || 0;
-    let ship = parseFloat(document.getElementById("ship").value) || 0;
-
-    profitValue = sell - buy - ship;
-
-    document.getElementById("result").innerText = "الربح: " + profitValue + " درهم";
+function calculate(){
+    let buy = parseFloat(document.getElementById("buy").value);
+    let sell = parseFloat(document.getElementById("sell").value);
+    let ship = parseFloat(document.getElementById("ship").value);
+    if(isNaN(buy) || isNaN(sell) || isNaN(ship)){ alert("⚠️ أدخل جميع القيم"); return; }
+    profit = sell - buy - ship;
+    document.getElementById("result").innerText = "الربح: " + profit + " درهم";
 }
+function sendWhatsApp(){
+    if(profit === null){ alert("⚠️ احسب الربح أولاً"); return; }
+    let msg = "💰 الربح هو: " + profit + " درهم";
+    window.open("https://wa.me/" + MY_WHATSAPP + "?text=" + encodeURIComponent(msg));
+}
+function goOffer(){ window.location.href = "offer.html"; }
+function pay(amount){ window.open(PAYPAL_ME + "/" + amount); }
 
-function sendWhats() {
-
-    if (profitValue === null) {
-        alert("⚠ احسب الربح أولاً");
-        return;
+// ===== نظام الاشتراك =====
+function deviceId(){
+    let id = localStorage.getItem("calc_device");
+    if(!id){
+        id = "DAF-" + Math.floor(1000 + Math.random()*9000);
+        localStorage.setItem("calc_device", id);
     }
-
-    let message = "مرحبا، الربح هو: " + profitValue + " درهم";
-
-    window.open("https://wa.me/212711366556?text=" + encodeURIComponent(message), "_blank");
+    return id;
 }
-
-function supportApp() {
-    window.open("https://paypal.me/mixnourddine", "_blank");
+function hashCode(str){
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for(let i=0;i<str.length;i++){
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+    return (h2>>>0).toString(36).toUpperCase().padStart(6,"0") +
+           (h1>>>0).toString(36).toUpperCase().padStart(6,"0");
 }
-
+function tryActivate(){
+    const code = document.getElementById("code").value.trim().toUpperCase();
+    const parts = code.split("-");
+    if(parts.length !== 2){ alert("الرمز غير صحيح"); return; }
+    const expiry = parts[0];
+    const expected = hashCode(deviceId() + "|" + expiry + "|" + SECRET).slice(0,8);
+    const date = new Date(expiry.slice(0,4)+"-"+expiry.slice(4,6)+"-"+expiry.slice(6,8));
+    if(parts[1] !== expected || date < new Date()){ alert("الرمز غير صحيح أو منتهي"); return; }
+    localStorage.setItem("calc_sub_expiry", date.getTime());
+    alert("✅ تم التفعيل بنجاح، شكرا لك");
+    checkAccess();
+}
+function sendSubWhatsApp(){
+    let msg = "مرحبا، دفعت اشتراك حاسبة الأرباح.\nرقمي الخاص: " + deviceId() + "\nسأرسل إثبات الدفع، أرسل لي رمز التفعيل من فضلك";
+    window.open("https://wa.me/" + MY_WHATSAPP + "?text=" + encodeURIComponent(msg));
+}
+function isUnlocked(){
+    const now = Date.now();
+    const sub = parseInt(localStorage.getItem("calc_sub_expiry") || "0");
+    if(now < sub) return {ok:true, text:"⭐ اشتراكك فعال حتى " + new Date(sub).toLocaleDateString("ar")};
+    let start = parseInt(localStorage.getItem("calc_trial_start") || "0");
+    if(!start){ start = now; localStorage.setItem("calc_trial_start", start); }
+    const end = start + TRIAL_DAYS*24*60*60*1000;
+    if(now < end){
+        const days = Math.ceil((end-now)/(24*60*60*1000));
+        return {ok:true, text:"🎁 الفترة المجانية: بقي " + days + " يوما"};
+    }
+    return {ok:false, text:"انتهت الفترة المجانية"};
+}
+function checkAccess(){
+    const a = isUnlocked();
+    document.getElementById("status").innerText = a.text;
+    document.getElementById("devId").innerText = deviceId();
+    document.getElementById("lock").style.display = a.ok ? "none" : "flex";
+}
+function closeLock(){
+    if(isUnlocked().ok) document.getElementById("lock").style.display = "none";
+    else alert("انتهت الفترة المجانية، اشترك أو فعّل رمزا للمتابعة");
+}
+checkAccess();
 </script>
-
 </body>
 </html>
